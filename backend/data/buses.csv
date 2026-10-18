@@ -1,0 +1,18 @@
+bus_id,bus_number,driver_name,driver_phone,route,stops
+
+
+BUS001,DEMO-01,Somya 1,0000000001,Route 1,BHEL;MP Nagar;Kolar;College
+BUS002,DEMO-02,sudhir 2,0000000002,Route 2,Ayodhya Nagar;Raisen Road;College
+BUS003,DEMO-03,udit 3,0000000003,Route 3,Karond;Narela;College
+BUS004,DEMO-04,tanmay 4,0000000004,Route 4,New Market;Shivaji Nagar;College
+BUS005,DEMO-05,shaurya 5,0000000005,Route 5,Indrapuri;Piplani;College
+BUS006,DEMO-06,golu 6,0000000006,Route 6,Bairagarh;Lalghati;College
+BUS007,DEMO-07,uday 7,0000000007,Route 7,Awadhpuri;Anand Nagar;College
+BUS008,DEMO-08,sumit 8,0000000008,Route 8,Kolar;Chuna Bhatti;College
+BUS009,DEMO-09,ansh 9,0000000009,Route 9,Misrod;Hoshangabad Road;College
+BUS010,DEMO-10,dharmendra 10,0000000010,Route 10,Berasia Road;Nishatpura;College
+BUS011,DEMO-11,bobby 11,0000000011,Route 11,Arera Colony;10 Number Market;College
+BUS012,DEMO-12,salman 12,0000000012,Route 12,Katara Hills;Jatkhedi;College
+BUS013,DEMO-13,sharuk 13,0000000013,Route 13,TT Nagar;Roshanpura;College
+BUS014,DEMO-14,irfan 14,0000000014,Route 14,Chhola;Gandhi Nagar;College
+BUS015,DEMO-15,yusuf 15,0000000015,Route 15,Mandideep;Obedullaganj;College
