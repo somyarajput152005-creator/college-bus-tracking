@@ -44,7 +44,7 @@
 
     <script>
 
-        const busIds = ["BUS001", "BUS002"];
+        const busIds = ["BUS001", "BUS002" , "BUS003"];
 
         const map = L.map("map").setView(
             [23.2599, 77.4126], 13
@@ -117,18 +117,17 @@
                 results.join(" | ");
 
             if (!initialZoomDone &&
-                locations.BUS001 &&
-                locations.BUS002) {
+    busIds.every(busId => locations[busId])) {
 
-                const bounds = L.latLngBounds([
-                    locations.BUS001,
-                    locations.BUS002
-                ]);
+    const bounds = L.latLngBounds(
+        busIds.map(busId => locations[busId])
+    );
 
-                map.fitBounds(bounds, { padding: [50, 50] });
+    map.fitBounds(bounds, { padding: [50, 50] });
 
-                initialZoomDone = true;
-            }
+    initialZoomDone = true;
+}
+                    
         }
 
         refreshLocation();
