@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BUS003 Location Sender</title>
+</head>
+<body>
+    <h2>College Bus Tracking - BUS003</h2>
+    <p id="status">Location start karne ke liye button dabao.</p>
+
+    <button onclick="startTracking()">Start Live Location</button>
+    <button onclick="stopTracking()">Stop Location</button>
+
+    <script>
+        let watchId = null;
+
+        function startTracking() {
+            if (!navigator.geolocation) {
+                document.getElementById("status").textContent =
+                    "GPS is not supported.";
+                return;
+            }
+
+            if (watchId !== null) return;
+
+            document.getElementById("status").textContent =
+                "GPS location le rahe hain...";
+
+            watchId = navigator.geolocation.watchPosition(
+                async function(position) {
+                    const latitude = position.coords.latitude;
+                    const longitude = position.coords.longitude;
+
+                    try {
+                        const response = await fetch("/api/location", {
+                            method: "POST",
+                            headers: {
+                                "Content-Type": "application/json"
+                            },
+                            body: JSON.stringify({
+                                bus_id: "BUS003",
+                                latitude: latitude,
+                                longitude: longitude
+                            })
+                        });
+
+                        const data = await response.json();
+
+                        document.getElementById("status").textContent =
+                            response.ok
+                            ? "BUS003 location sent successfully! Lat: " +
+                              latitude + " | Long: " + longitude
+                            : "Server error: " + JSON.stringify(data);
+
+                    } catch (error) {
+                        document.getElementById("status").textContent =
+                            "Connection error: " + error.message;
+                    }
+                },
+                function(error) {
+                    document.getElementById("status").textContent =
+                        "GPS Error: " + error.message;
+                },
+                {
+                    enableHighAccuracy: true,
+                    maximumAge: 0,
+                    timeout: 20000
+                }
+            );
+        }
+
+        function stopTracking() {
+            if (watchId !== null) {
+                navigator.geolocation.clearWatch(watchId);
+                watchId = null;
+                document.getElementById("status").textContent =
+                    "Location tracking stopped.";
+            }
+        }
+    </script>
+</body>
+</html>
