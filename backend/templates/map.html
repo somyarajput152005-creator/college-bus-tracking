@@ -5,10 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>College Bus Tracking</title>
 
-    <link
-        rel="stylesheet"
-        href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
-    />
+    <link rel="stylesheet"
+        href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 
     <style>
         body {
@@ -22,8 +20,9 @@
         }
 
         #status {
+            padding: 10px;
             text-align: center;
-            padding: 8px;
+            line-height: 1.8;
         }
 
         #map {
@@ -32,37 +31,46 @@
         }
     </style>
 </head>
+
 <body>
 
     <h2>College Bus Tracking</h2>
-    <div id="status">Bus ki location load ho rahi hai...</div>
+
+    <div id="status">Loading bus locations...</div>
+
     <div id="map"></div>
 
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
     <script>
-        const busId = "BUS001";
 
-        // Initial map view: Bhopal
-        const map = L.map("map").setView([23.2599, 77.4126], 13);
+        const busIds = ["BUS001", "BUS002"];
+
+        const map = L.map("map").setView(
+            [23.2599, 77.4126], 13
+        );
 
         L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
             maxZoom: 19,
             attribution: "&copy; OpenStreetMap contributors"
         }).addTo(map);
 
-        const marker = L.marker([23.2599, 77.4126]).addTo(map);
-        marker.bindPopup("Bus: " + busId);
+        const markers = {};
+        const locations = {};
 
-        async function refreshLocation() {
+        let initialZoomDone = false;
+
+        async function refreshBusLocation(busId) {
+
             try {
+
                 const response = await fetch(
                     `/api/location/${busId}`,
                     { cache: "no-store" }
                 );
 
                 if (!response.ok) {
-                    throw new Error("Location API error: " + response.status);
+                    throw new Error("API error: " + response.status);
                 }
 
                 const data = await response.json();
@@ -70,27 +78,63 @@
                 const lat = Number(data.latitude);
                 const lng = Number(data.longitude);
 
-                if (!Number.isFinite(lat) || !Number.isFinite(lng)) {
-                    throw new Error("API response mein latitude/longitude nahi mile.");
+                if (!Number.isFinite(lat) ||
+                    !Number.isFinite(lng)) {
+                    throw new Error("Invalid coordinates");
                 }
 
-                marker.setLatLng([lat, lng]);
-                map.setView([lat, lng], 15);
+                locations[busId] = [lat, lng];
 
-                document.getElementById("status").textContent =
-                    "Bus: " + busId +
-                    " | Latitude: " + lat +
-                    " | Longitude: " + lng +
-                    (data.updated_at ? " | Updated: " + data.updated_at : "");
+                if (!markers[busId]) {
+
+                    markers[busId] = L.marker([lat, lng])
+                        .addTo(map);
+
+                    markers[busId].bindPopup("Bus: " + busId);
+
+                } else {
+
+                    markers[busId].setLatLng([lat, lng]);
+
+                }
+
+                return busId + ": Location updated";
 
             } catch (error) {
-                document.getElementById("status").textContent =
-                    "Location load nahi hui: " + error.message;
+
+                return busId + ": " + error.message;
+
+            }
+        }
+
+        async function refreshLocation() {
+
+            const results = await Promise.all(
+                busIds.map(busId => refreshBusLocation(busId))
+            );
+
+            document.getElementById("status").textContent =
+                results.join(" | ");
+
+            if (!initialZoomDone &&
+                locations.BUS001 &&
+                locations.BUS002) {
+
+                const bounds = L.latLngBounds([
+                    locations.BUS001,
+                    locations.BUS002
+                ]);
+
+                map.fitBounds(bounds, { padding: [50, 50] });
+
+                initialZoomDone = true;
             }
         }
 
         refreshLocation();
+
         setInterval(refreshLocation, 3000);
+
     </script>
 
 </body>
