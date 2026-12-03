@@ -6,6 +6,10 @@ app = Flask(__name__)
 def show_map():
     return render_template("map.html")
 
+@app.route("/sender")
+def show_sender():
+    return render_template("sender.html")
+
 # Temporary storage for bus locations
 bus_locations = {}
 
